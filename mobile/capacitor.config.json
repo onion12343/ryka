@@ -1,0 +1,8 @@
+{
+  "appId": "com.ryka.messages",
+  "appName": "Ryka",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
