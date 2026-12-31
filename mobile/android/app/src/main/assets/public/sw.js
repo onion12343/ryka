@@ -1,4 +1,4 @@
-const CACHE = 'ryka-shell-v14';
+const CACHE = 'ryka-shell-v16';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

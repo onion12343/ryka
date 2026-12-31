@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Ryka</string>
-    <string name="title_activity_main">Ryka</string>
+    <string name="app_name">Monolids</string>
+    <string name="title_activity_main">Monolids</string>
     <string name="package_name">com.ryka.messages</string>
     <string name="custom_url_scheme">com.ryka.messages</string>
 </resources>

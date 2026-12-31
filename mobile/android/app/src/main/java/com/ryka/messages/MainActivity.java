@@ -43,8 +43,8 @@ public class MainActivity extends BridgeActivity {
         Intent intent = new Intent(Intent.ACTION_MAIN);
         intent.setClass(this, MainActivity.class);
         return new ShortcutInfoCompat.Builder(this, id)
-            .setShortLabel("Ryka")
-            .setLongLabel("Ryka")
+            .setShortLabel("Monolids")
+            .setLongLabel("Monolids")
             .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
             .setIntent(intent)
             .setLongLived(true)

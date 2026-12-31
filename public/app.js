@@ -300,7 +300,7 @@
       'Today in ' + name + ': high ' + hi + ', low ' + lo + '. ' + cond + '.',
       'Weather update for ' + name + ': ' + hum + '% humidity, ' + wind + ' wind.'
     ];
-    return { title: 'Ryka', body: 'You have a new message.' };
+    return { title: 'Monolids', body: 'You have a new message.' };
   }
   function localNotificationPlugin() {
     return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
@@ -355,7 +355,7 @@
           const st2 = await plugin.requestPermissions();
           const granted = !st2 || !st2.display || st2.display === 'granted';
           if (granted) await ensureNotifyChannel(plugin);
-          if (!silent) toast(granted ? 'Notifications enabled' : 'Notifications blocked — enable them in Android Settings > Apps > Ryka > Notifications');
+          if (!silent) toast(granted ? 'Notifications enabled' : 'Notifications blocked — enable them in Android Settings > Apps > Monolids > Notifications');
           return granted;
         }
         await ensureNotifyChannel(plugin);
@@ -984,6 +984,8 @@
   }
   el.messages.addEventListener('pointerup', (e) => endSwipe(true, e));
   el.messages.addEventListener('pointercancel', () => endSwipe(false));
+  window.addEventListener('pointerup', (e) => endSwipe(true, e));
+  window.addEventListener('pointercancel', () => endSwipe(false));
   el.messages.addEventListener('click', (e) => {
     if (Date.now() < suppressClickUntil) {
       e.stopPropagation();
@@ -1504,7 +1506,7 @@
 
   function renderMessages() {
     el.messages.innerHTML = '';
-    const sorted = [...rendered.values()].sort((a, b) => a.id - b.id);
+    const sorted = [...rendered.values()].sort((a, b) => a.msg.id - b.msg.id);
     for (const item of sorted) {
       el.messages.appendChild(messageElement(item.msg, item.text));
     }
@@ -2108,7 +2110,7 @@
     try {
       recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      toast('Microphone permission denied — allow mic access for Ryka.');
+      toast('Microphone permission denied — allow mic access for Monolids.');
       return;
     }
     const mime = pickAudioMime();
@@ -2912,7 +2914,7 @@
     el.chat.classList.remove('hidden');
     el.msgInput.value = '';
     el.msgInput.style.height = 'auto';
-    document.title = 'Ryka';
+    document.title = 'Monolids';
     if (session && session.room && session.pass) {
       const saved = readJson(SESSION_KEY, null);
       if (saved && saved.name) session.name = saved.name;
@@ -2923,18 +2925,20 @@
       renderMessages();
       if (!cryptoKey || !currentToken) {
         (async () => {
+          try { cryptoKey = await deriveKey(session.room, session.pass); } catch { /* archive load below retries once */ }
           try {
-            cryptoKey = await deriveKey(session.room, session.pass);
-            if (session.token) {
-              currentToken = session.token;
-            } else {
-              await tryRejoin();
-            }
+            if (session.token && !currentToken) currentToken = session.token;
+            if (!currentToken) await tryRejoin();
+          } catch { /* offline: local archive still loads below */ }
+          await loadLocalArchive();
+          if (!rendered.size) {
+            // Nothing decrypted (transient key/vault hiccup): retry the archive once.
+            try { cryptoKey = await deriveKey(session.room, session.pass); } catch { /* ignore */ }
             await loadLocalArchive();
-            renderMessages();
-            startStream();
-            flushPendingShare();
-          } catch { setStatus('Could not connect'); }
+          }
+          renderMessages();
+          startStream();
+          flushPendingShare();
         })();
       } else {
         loadLocalArchive().then(() => { renderMessages(); startStream(); flushPendingShare(); });
@@ -2970,7 +2974,7 @@
     clearTimeout(idleTimer);
     el.chat.classList.add('hidden');
     el.weather.classList.remove('hidden');
-    document.title = 'Ryka';
+    document.title = 'Monolids';
     taps = [];
     closePopovers();
     el.msgInput.value = '';
