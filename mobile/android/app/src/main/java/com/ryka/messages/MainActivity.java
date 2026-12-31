@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ShareBridgePlugin.class);
+        registerPlugin(MediaGalleryPlugin.class);
         super.onCreate(savedInstanceState);
         publishShareTargets();
     }
